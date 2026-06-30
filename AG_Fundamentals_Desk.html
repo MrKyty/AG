@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>AG Fundamentals Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0b0d;
+    --bg-elevated:#101216;
+    --panel:#15171c;
+    --panel2:#1b1e24;
+    --border:#24272e;
+    --border-soft:rgba(255,255,255,0.06);
+    --text:#eceef1;
+    --muted:#888d96;
+    --muted-dim:#5d6068;
+    --accent:#d9a441;
+    --accent-soft:rgba(217,164,65,0.13);
+    --accent-dim:#a87b30;
+    --green:#34d399;
+    --green-soft:rgba(52,211,153,0.12);
+    --red:#f3685f;
+    --red-soft:rgba(243,104,95,0.12);
+    --blue:#5b9bf5;
+  }
+  *{ box-sizing:border-box; }
+  html, body{ margin:0; padding:0; }
+  body{
+    font-family:'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+    background:
+      radial-gradient(ellipse 1200px 600px at 50% -10%, rgba(217,164,65,0.06), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding:28px 24px 60px 24px;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  /* ===== HEADER ===== */
+  .desk-header{
+    max-width:1300px; margin:0 auto 18px auto;
+    display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+  .desk-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; letter-spacing:2.5px; color:var(--accent);
+    text-transform:uppercase; margin-bottom:6px;
+  }
+  .desk-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:26px; font-weight:600; letter-spacing:0.5px; margin:0;
+  }
+  .desk-subtitle{ color:var(--muted); font-size:13px; margin-top:4px; max-width:560px; line-height:1.5; }
+  .desk-meta{ font-size:11px; color:var(--muted-dim); text-align:right; line-height:1.6; }
+
+  /* ===== SETTINGS / KEYS BAR ===== */
+  .keys-bar{
+    max-width:1300px; margin:0 auto 18px auto;
+    background:var(--bg-elevated); border:1px solid var(--border-soft); border-radius:12px;
+    padding:0;
+    overflow:hidden;
+  }
+  .keys-summary{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 18px; cursor:pointer; user-select:none;
+  }
+  .keys-summary-left{ display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--muted); }
+  .keys-summary-left .dot{ width:6px; height:6px; border-radius:50%; background:var(--muted-dim); }
+  .keys-summary-left .dot.ready{ background:var(--green); }
+  .keys-chevron{ color:var(--muted-dim); font-size:11px; transition:transform 0.15s ease; }
+  .keys-bar.open .keys-chevron{ transform:rotate(180deg); }
+  .keys-body{
+    display:none;
+    padding:6px 18px 18px 18px;
+    border-top:1px solid var(--border-soft);
+  }
+  .keys-bar.open .keys-body{ display:block; }
+  .keys-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:14px; margin-top:14px; }
+  .key-field label{ display:block; font-size:11.5px; color:var(--muted); margin-bottom:6px; }
+  .key-field input{
+    width:100%; background:var(--panel2); border:1px solid var(--border); color:var(--text);
+    border-radius:7px; padding:9px 11px; font-size:13px;
+  }
+  .key-field input:focus{ outline:none; border-color:var(--accent-dim); }
+  .keys-help{ font-size:11.5px; color:var(--muted-dim); line-height:1.6; margin-top:14px; }
+  .keys-help a{ color:var(--blue); text-decoration:none; }
+  .keys-help a:hover{ text-decoration:underline; }
+
+  /* ===== TABS ===== */
+  .tab-nav{
+    max-width:1300px; margin:0 auto 20px auto;
+    display:flex; gap:6px; background:var(--bg-elevated);
+    border:1px solid var(--border-soft); border-radius:12px; padding:5px;
+  }
+  .tab-btn{
+    flex:1; text-align:center; padding:11px 14px; border-radius:8px; cursor:pointer;
+    font-size:12.5px; font-weight:600; letter-spacing:0.3px; color:var(--muted);
+    border:1px solid transparent; transition: all 0.15s ease;
+  }
+  .tab-btn:hover{ color:var(--text); }
+  .tab-btn.active{
+    background:var(--panel2); color:var(--text); border-color:var(--border);
+    box-shadow: inset 0 0 0 1px rgba(217,164,65,0.18);
+  }
+  .tab-btn.active .tab-dot{ background:var(--accent); }
+  .tab-dot{ display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--muted-dim); margin-right:8px; vertical-align:middle; }
+  .tab-content{ display:none; max-width:1300px; margin:0 auto; }
+  .tab-content.active{ display:block; }
+
+  /* ===== SHARED PANEL / CARD STYLES (z jednotlivých nástrojů, mírně doladěno) ===== */
+  .panel{
+    background:var(--panel); border:1px solid var(--border-soft); border-radius:12px; padding:20px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.02) inset;
+  }
+  .panel h2{
+    font-size:11.5px; text-transform:uppercase; letter-spacing:1.2px;
+    color:var(--muted); margin:0 0 14px 0;
+    border-bottom:1px solid var(--border-soft); padding-bottom:9px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .layout{ display:grid; grid-template-columns: 380px 1fr; gap:18px; }
+  @media (max-width: 880px){ .layout{ grid-template-columns: 1fr; } }
+
+  .row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .row label{ font-size:13px; color:var(--text); flex:1; }
+  .row input[type="number"]{
+    width:84px; background:var(--panel2); border:1px solid var(--border); color:var(--text);
+    border-radius:7px; padding:7px 9px; font-size:13px; text-align:right; font-family:'IBM Plex Mono', monospace;
+  }
+  .row input[type="number"]:focus{ outline:none; border-color:var(--accent-dim); }
+  .row input[type="range"]{ flex:1.4; accent-color:var(--accent); }
+  .row select{
+    background:var(--panel2); border:1px solid var(--border); color:var(--text);
+    border-radius:7px; padding:7px 9px; font-size:13px;
+  }
+  .weight-row input[type="range"]{ accent-color:var(--blue); }
+  .checkbox-row{ display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .checkbox-row input{ accent-color:var(--accent); }
+  .section-label{
+    font-size:10.5px; text-transform:uppercase; color:var(--muted); margin:18px 0 9px 0;
+    letter-spacing:0.8px; display:flex; justify-content:space-between; align-items:center;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .auto-tag{ font-size:10px; background:var(--green-soft); color:var(--green); padding:2px 8px; border-radius:10px; font-family:'IBM Plex Mono', monospace; }
+  .manual-tag{ font-size:10px; background:rgba(136,141,150,0.13); color:var(--muted); padding:2px 8px; border-radius:10px; font-family:'IBM Plex Mono', monospace; }
+  .src-link{ font-size:11px; color:var(--blue); text-decoration:none; margin-left:6px; }
+  .src-link:hover{ text-decoration:underline; }
+
+  .btn{
+    width:100%; background:var(--accent); color:#1a1305; border:none; border-radius:9px;
+    padding:12px; font-size:13px; font-weight:700; cursor:pointer; letter-spacing:0.3px; margin-top:4px;
+    transition: filter 0.12s ease, transform 0.05s ease;
+  }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn:active{ transform: translateY(1px); }
+  .btn:disabled{ opacity:0.45; cursor:default; }
+
+  .status-line{ font-size:11.5px; color:var(--muted); margin-top:9px; min-height:16px; line-height:1.5; }
+  .status-line.err{ color:var(--red); }
+  .status-line.ok{ color:var(--green); }
+
+  .gauge-wrap{ display:flex; flex-direction:column; align-items:center; padding:10px 0 0 0; }
+  .gauge-value{ font-size:48px; font-weight:700; margin-top:-30px; font-family:'IBM Plex Mono', monospace; }
+  .gauge-label{ color:var(--muted); font-size:12px; margin-top:4px; font-family:'IBM Plex Mono', monospace; letter-spacing:0.3px; }
+  .bias-tag{ margin-top:10px; padding:7px 18px; border-radius:20px; font-size:12.5px; font-weight:700; letter-spacing:0.4px; }
+
+  .breakdown{ margin-top:26px; }
+  .bar-row{ margin-bottom:15px; }
+  .bar-row .bar-head{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:6px; }
+  .bar-row .bar-head span:last-child{ font-family:'IBM Plex Mono', monospace; color:var(--text); }
+  .bar-track{ position:relative; height:9px; background:var(--panel2); border-radius:6px; overflow:hidden; }
+  .bar-mid{ position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--border); }
+  .bar-fill{ position:absolute; top:0; bottom:0; border-radius:6px; transition: width 0.2s ease, left 0.2s ease; }
+
+  .pair-display{ font-size:22px; font-weight:700; text-align:center; margin-bottom:2px; letter-spacing:1px; font-family:'IBM Plex Mono', monospace; }
+  .pair-header{ font-size:22px; font-weight:700; text-align:center; margin-bottom:4px; font-family:'IBM Plex Mono', monospace; }
+  .pair-sub{ text-align:center; color:var(--muted); font-size:12px; margin-bottom:20px; }
+
+  .note{ font-size:11.5px; color:var(--muted-dim); line-height:1.6; margin-top:18px; padding-top:14px; border-top:1px solid var(--border-soft); }
+
+  /* COT/Retail tab specifics */
+  .cards{ display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+  @media (max-width: 600px){ .cards{ grid-template-columns: 1fr; } }
+  .card{ background:var(--panel2); border:1px solid var(--border-soft); border-radius:11px; padding:18px; }
+  .card h3{ font-size:11.5px; text-transform:uppercase; letter-spacing:0.8px; color:var(--muted); margin:0 0 14px 0; display:flex; justify-content:space-between; align-items:center; font-family:'IBM Plex Mono', monospace; }
+  .tag{ font-size:10px; padding:2px 8px; border-radius:10px; font-family:'IBM Plex Mono', monospace; }
+  .tag-auto{ background:var(--green-soft); color:var(--green); }
+  .tag-manual{ background:rgba(136,141,150,0.13); color:var(--muted); }
+  .big-num{ font-size:40px; font-weight:700; text-align:center; margin:6px 0; font-family:'IBM Plex Mono', monospace; }
+  .big-label{ text-align:center; color:var(--muted); font-size:12px; margin-bottom:14px; }
+  .meta-row{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin-top:8px; font-family:'IBM Plex Mono', monospace; }
+  .interpretation{ margin-top:16px; padding:13px; border-radius:9px; font-size:12.5px; line-height:1.55; }
+  .interp-bull{ background:var(--green-soft); color:var(--green); }
+  .interp-bear{ background:var(--red-soft); color:var(--red); }
+  .interp-neutral{ background:rgba(136,141,150,0.1); color:var(--muted); }
+  .combo-box{ margin-top:20px; background:var(--panel2); border:1px solid var(--border-soft); border-radius:11px; padding:22px; text-align:center; }
+  .combo-label{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:10px; font-family:'IBM Plex Mono', monospace; }
+  .combo-value{ font-size:36px; font-weight:700; font-family:'IBM Plex Mono', monospace; }
+  .combo-tag{ margin-top:10px; padding:7px 18px; border-radius:20px; font-size:13px; font-weight:700; display:inline-block; }
+
+  /* Currency strength tab specifics */
+  .top-bar{
+    background:var(--panel); border:1px solid var(--border-soft); border-radius:12px;
+    padding:14px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px;
+  }
+  .top-bar label{ font-size:13px; color:var(--muted); }
+  .top-bar select{
+    background:var(--panel2); border:1px solid var(--border); color:var(--text);
+    border-radius:7px; padding:8px 11px; font-size:13px;
+  }
+  .top-bar .btn{ width:auto; }
+  .top-bar .status-line{ margin-left:auto; margin-top:0; }
+  .grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap:14px; }
+  @media (max-width: 1100px){ .grid{ grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px){ .grid{ grid-template-columns: 1fr; } }
+  .ccy-card{
+    background:var(--panel); border:1px solid var(--border-soft); border-radius:11px;
+    padding:15px; display:flex; flex-direction:column;
+  }
+  .ccy-card.rank-1, .ccy-card.rank-2{ border-color:rgba(52,211,153,0.35); box-shadow:0 0 0 1px rgba(52,211,153,0.08) inset; }
+  .ccy-card.rank-7, .ccy-card.rank-8{ border-color:rgba(243,104,95,0.35); box-shadow:0 0 0 1px rgba(243,104,95,0.08) inset; }
+  .ccy-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+  .ccy-name{ font-size:16px; font-weight:700; letter-spacing:0.5px; font-family:'IBM Plex Mono', monospace; }
+  .ccy-rank{ font-size:11px; color:var(--muted); font-family:'IBM Plex Mono', monospace; }
+  .ccy-value{ font-size:13px; font-weight:600; font-family:'IBM Plex Mono', monospace; }
+  .ccy-value.pos{ color:var(--green); }
+  .ccy-value.neg{ color:var(--red); }
+  .compare-box{
+    margin-top:18px; background:var(--panel); border:1px solid var(--border-soft); border-radius:12px;
+    padding:20px; text-align:center;
+  }
+  .compare-box .label{ font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:10px; font-family:'IBM Plex Mono', monospace; }
+  .compare-row{ display:flex; align-items:center; justify-content:center; gap:14px; }
+  .compare-row select{
+    background:var(--panel2); border:1px solid var(--border); color:var(--text);
+    border-radius:7px; padding:9px 13px; font-size:14px; font-weight:600; font-family:'IBM Plex Mono', monospace;
+  }
+  .compare-result{ margin-top:16px; font-size:17px; font-weight:700; font-family:'IBM Plex Mono', monospace; }
+  .compare-sub{ font-size:12px; color:var(--muted); margin-top:6px; font-family:'IBM Plex Mono', monospace; }
+
+  details summary{ cursor:pointer; font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="desk-header">
+  <div>
+    <div class="desk-eyebrow">Fundamentals Desk</div>
+    <h1 class="desk-title">AG FUNDAMENTALS</h1>
+    <div class="desk-subtitle">Tři nezávislé fundamentální moduly na jednom místě — macro composite bias, COT & retail pozicování a relativní síla měn.</div>
+  </div>
+  <div class="desk-meta">live data: Alpha Vantage · Twelve Data · CFTC.gov<br>vstup: IC Markets / TradingView</div>
+</div>
+
+<div class="keys-bar" id="keysBar">
+  <div class="keys-summary" id="keysSummary">
+    <div class="keys-summary-left">
+      <span class="dot" id="keysDot"></span>
+      <span>API klíče (Alpha Vantage, Twelve Data) — sdílené napříč všemi taby</span>
+    </div>
+    <span class="keys-chevron">▾</span>
+  </div>
+  <div class="keys-body">
+    <div class="keys-grid">
+      <div class="key-field">
+        <label>Alpha Vantage key</label>
+        <input type="password" id="avKey" placeholder="vlož klíč">
+      </div>
+      <div class="key-field">
+        <label>Twelve Data key</label>
+        <input type="password" id="tdKey" placeholder="vlož klíč">
+      </div>
+    </div>
+    <div class="keys-help">
+      Alpha Vantage: <a href="https://www.alphavantage.co/support/#api-key" target="_blank">alphavantage.co/support/#api-key</a> (email, okamžitě) — používá se v Macro Bias pro US 10Y/2Y výnosy.<br>
+      Twelve Data: <a href="https://twelvedata.com/pricing" target="_blank">twelvedata.com</a> → Free plan → registrace — používá se v Macro Bias pro DXY a v Currency Strength pro 7 forex párů.<br>
+      Klíče se ukládají jen v paměti stránky, nikam se neposílají kromě přímých volání na dané API. COT (CFTC) modul žádný klíč nepotřebuje.
+    </div>
+  </div>
+</div>
+
+<div class="tab-nav">
+  <div class="tab-btn active" data-tab="tab-mb"><span class="tab-dot"></span>Macro Bias</div>
+  <div class="tab-btn" data-tab="tab-cr"><span class="tab-dot"></span>COT &amp; Retail</div>
+  <div class="tab-btn" data-tab="tab-cs"><span class="tab-dot"></span>Currency Strength</div>
+</div>
+
+<div class="tab-content active" id="tab-mb">
+<div class="layout">
+
+  <!-- LEFT: INPUTS -->
+  <div class="panel">
+    <button class="btn" id="mb_fetchBtn">🔄 Aktualizovat live data</button>
+    <div class="status-line" id="mb_statusLine"></div>
+
+    <h2 style="margin-top:20px;">Pár</h2>
+    <div class="row">
+      <label>Base měna</label>
+      <select id="mb_baseCcy"></select>
+    </div>
+    <div class="row">
+      <label>Quote měna</label>
+      <select id="mb_quoteCcy"></select>
+    </div>
+
+    <div class="section-label">
+      <span>Rate differential (10Y výnosy, %)</span>
+    </div>
+    <div class="row">
+      <label id="mb_lblBaseYield">Base výnos <a href="#" id="mb_srcBase" class="src-link" target="_blank">zdroj ↗</a></label>
+      <input type="number" id="mb_baseYield" step="0.01" value="2.50">
+    </div>
+    <div class="row">
+      <label id="mb_lblQuoteYield">Quote výnos <a href="#" id="mb_srcQuote" class="src-link" target="_blank">zdroj ↗</a></label>
+      <input type="number" id="mb_quoteYield" step="0.01" value="4.20">
+    </div>
+
+    <div class="section-label"><span>Risk sentiment</span><span class="manual-tag" id="mb_riskTag">VIX manuálně</span></div>
+    <div class="row">
+      <label>VIX <a href="https://www.cboe.com/tradable_products/vix/" class="src-link" target="_blank">zdroj ↗</a></label>
+      <input type="number" id="mb_vix" step="0.1" value="16.0">
+    </div>
+    <div class="row">
+      <label>US 10Y výnos (%)</label>
+      <input type="number" id="mb_us10y" step="0.01" value="4.20">
+    </div>
+    <div class="row">
+      <label>US 2Y výnos (%)</label>
+      <input type="number" id="mb_us02y" step="0.01" value="4.00">
+    </div>
+
+    <div class="section-label"><span>DXY momentum</span><span class="auto-tag">AUTO</span></div>
+    <div class="row">
+      <label>DXY 20denní ROC (%)</label>
+      <input type="number" id="mb_dxyRoc" step="0.1" value="0.0">
+    </div>
+
+    <div class="section-label"><span>COT pozicování (non-commercial)</span><span class="auto-tag">AUTO (CFTC)</span></div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="mb_cotEnable" checked>
+      <label for="mb_cotEnable" style="font-size:13px;">Zapnout COT komponentu</label>
+    </div>
+    <div class="row">
+      <label>Net % (z historie pozice, auto)</label>
+      <input type="number" id="mb_cotZ" step="0.1" value="0.0">
+    </div>
+    <div class="row" style="margin-top:-6px;">
+      <span style="font-size:11px;color:var(--muted);">Poslední report: <span id="mb_cotDate">—</span></span>
+    </div>
+
+    <div class="section-label"><span>Retail sentiment (kontrariánsky)</span><span class="manual-tag" id="mb_retailTag">IG — pokus o auto</span></div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="mb_retailEnable">
+      <label for="mb_retailEnable" style="font-size:13px;">Zapnout retail sentiment komponentu</label>
+    </div>
+    <div class="row">
+      <label>Retail % long na base měně <a href="https://www.ig.com/en/forex" class="src-link" target="_blank">zdroj ↗</a></label>
+      <input type="number" id="mb_retailLongPct" step="1" min="0" max="100" value="50" disabled>
+    </div>
+    <div class="row weight-row">
+      <label>Váha: Retail sentiment</label>
+      <input type="range" id="mb_wRetail" min="0" max="2" step="0.1" value="0.5">
+      <span id="mb_wRetailVal" style="width:30px;text-align:right;font-size:12px;color:var(--muted);">0.5</span>
+    </div>
+
+    <div class="section-label">Váhy komponent</div>
+    <div class="row weight-row">
+      <label>Rate diff</label>
+      <input type="range" id="mb_wRate" min="0" max="2" step="0.1" value="1.0">
+      <span id="mb_wRateVal" style="width:30px;text-align:right;font-size:12px;color:var(--muted);">1.0</span>
+    </div>
+    <div class="row weight-row">
+      <label>Risk sentiment</label>
+      <input type="range" id="mb_wRisk" min="0" max="2" step="0.1" value="0.7">
+      <span id="mb_wRiskVal" style="width:30px;text-align:right;font-size:12px;color:var(--muted);">0.7</span>
+    </div>
+    <div class="row weight-row">
+      <label>DXY proxy</label>
+      <input type="range" id="mb_wDxy" min="0" max="2" step="0.1" value="0.6">
+      <span id="mb_wDxyVal" style="width:30px;text-align:right;font-size:12px;color:var(--muted);">0.6</span>
+    </div>
+    <div class="row weight-row">
+      <label>COT</label>
+      <input type="range" id="mb_wCot" min="0" max="2" step="0.1" value="0.8">
+      <span id="mb_wCotVal" style="width:30px;text-align:right;font-size:12px;color:var(--muted);">0.8</span>
+    </div>
+
+    <div class="note">
+      <b>Co je auto:</b> DXY momentum a US 10Y/2Y výnos (Alpha Vantage + Twelve Data), COT non-commercial pozicování (přímo z CFTC.gov, bez klíče, funguje pro EUR/GBP/JPY/AUD/CAD/CHF/NZD).<br>
+      <b>Co je manuální / nejisté:</b> VIX a výnosy ne-USD měn (odkaz "zdroj ↗" pro rychlou aktualizaci). Retail sentiment (IG) se zkusí stáhnout automaticky, ale IG nemá oficiální veřejné API — pokud auto-fetch selže, zadej % long ručně podle odkazu.<br>
+      <b>Logika retail komponenty:</b> je záměrně kontrariánská — čím víc je retail nahecovaný na jednu stranu (% long blízko 0 nebo 100), tím víc to táhne composite skóre opačným směrem.
+    </div>
+  </div>
+
+  <!-- RIGHT: OUTPUT -->
+  <div class="panel">
+    <h2>Composite výstup</h2>
+    <div class="pair-display" id="mb_pairDisplay">EUR / USD</div>
+    <div class="pair-sub" id="mb_pairSub">fundamentální bias · <span id="mb_lastUpdate">data nenačtena</span></div>
+
+    <div class="gauge-wrap">
+      <svg id="mb_gauge" width="320" height="180" viewBox="0 0 320 180"></svg>
+      <div class="gauge-value" id="mb_gaugeValue">0</div>
+      <div class="gauge-label">macro bias score (-100 / +100)</div>
+      <div class="bias-tag" id="mb_biasTag">NEUTRÁLNÍ</div>
+    </div>
+
+    <div class="breakdown">
+      <div class="bar-row">
+        <div class="bar-head"><span>Rate differential</span><span id="mb_rateValTxt">0.0</span></div>
+        <div class="bar-track"><div class="bar-mid"></div><div class="bar-fill" id="mb_rateBar"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-head"><span>Risk sentiment</span><span id="mb_riskValTxt">0.0</span></div>
+        <div class="bar-track"><div class="bar-mid"></div><div class="bar-fill" id="mb_riskBar"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-head"><span>DXY proxy</span><span id="mb_dxyValTxt">0.0</span></div>
+        <div class="bar-track"><div class="bar-mid"></div><div class="bar-fill" id="mb_dxyBar"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-head"><span>COT <span id="mb_cotStatus" class="badge-off">(vypnuto)</span></span><span id="mb_cotValTxt">0.0</span></div>
+        <div class="bar-track"><div class="bar-mid"></div><div class="bar-fill" id="mb_cotBar"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-head"><span>Retail sentiment <span id="mb_retailStatus" class="badge-off">(vypnuto)</span></span><span id="mb_retailValTxt">0.0</span></div>
+        <div class="bar-track"><div class="bar-mid"></div><div class="bar-fill" id="mb_retailBar"></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="tab-content" id="tab-cr">
+<div class="layout">
+
+  <!-- LEFT: CONTROLS -->
+  <div class="panel">
+    <h2>Pár</h2>
+    <div class="row">
+      <label>Sledovaná měna</label>
+      <select id="cr_ccySel"></select>
+    </div>
+    <div class="row">
+      <label>vs. quote (pro zobrazení)</label>
+      <select id="cr_quoteSel"></select>
+    </div>
+
+    <button class="btn" id="cr_fetchBtn">🔄 Stáhnout COT data (CFTC)</button>
+    <div class="status-line" id="cr_statusLine"></div>
+
+    <h2 style="margin-top:20px;">Retail sentiment</h2>
+    <div class="checkbox-row">
+      <input type="checkbox" id="cr_retailEnable">
+      <label for="cr_retailEnable" style="font-size:13px;">Zahrnout do kombinovaného skóre</label>
+    </div>
+    <div class="row">
+      <label>% long retail na měně <a href="#" id="cr_igSrcLink" class="src-link" target="_blank">zdroj ↗</a></label>
+      <input type="number" id="cr_retailLongPct" step="1" min="0" max="100" value="50">
+    </div>
+    <div class="row" style="margin-top:-8px;">
+      <span style="font-size:11px;color:var(--muted);" id="cr_pairDirectionNote">Pozor na směr páru na IG (viz poznámka níže)</span>
+    </div>
+    <button class="btn" id="cr_fetchRetailBtn" style="background:var(--blue);">🔄 Zkusit auto (IG, experimentální)</button>
+    <div class="status-line" id="cr_retailStatusLine"></div>
+
+    <div class="note">
+      <b>COT (CFTC):</b> oficiální týdenní report, non-commercial = velcí spekulanti/hedge fondy. Spočítá se z-score net pozice (long-short) vůči poslední 3leté historii. Funguje pro EUR, GBP, JPY, AUD, CAD, CHF, NZD — USD a zlato nemají přímo srovnatelný kontrakt v tomhle reportu.<br><br>
+      <b>Retail sentiment:</b> interpretace je záměrně opačná než u COT — extrémní % retailu na jedné straně bývá historicky kontrariánský signál. IG nemá oficiální veřejné API, takže auto-fetch může selhat; v tom případě zadej číslo ručně.
+    </div>
+  </div>
+
+  <!-- RIGHT: OUTPUT -->
+  <div class="panel">
+    <div class="pair-header" id="cr_pairHeader">EUR</div>
+    <div class="pair-sub" id="cr_pairSub">poslední report: <span id="cr_reportDate">—</span></div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>COT non-commercial <span class="tag tag-auto">AUTO</span></h3>
+        <div class="big-num" id="cr_cotZNum">0.0</div>
+        <div class="big-label">z-score (3leté okno)</div>
+        <div class="bar-track"><div class="bar-mid"></div><div class="bar-fill" id="cr_cotBar"></div></div>
+        <div class="meta-row">
+          <span id="cr_cotLongShort">long: — / short: —</span>
+          <span id="cr_cotNet">net: —</span>
+        </div>
+        <div class="interpretation interp-neutral" id="cr_cotInterp">Stáhni data pro interpretaci.</div>
+      </div>
+
+      <div class="card">
+        <h3>Retail sentiment <span class="tag tag-manual" id="cr_retailTag">MANUÁLNĚ</span></h3>
+        <div class="big-num" id="cr_retailPctNum">50%</div>
+        <div class="big-label">% long retail traderů</div>
+        <div class="bar-track"><div class="bar-mid"></div><div class="bar-fill" id="cr_retailBar"></div></div>
+        <div class="meta-row">
+          <span>long: <span id="cr_retailLong">50%</span></span>
+          <span>short: <span id="cr_retailShort">50%</span></span>
+        </div>
+        <div class="interpretation interp-neutral" id="cr_retailInterp">Zadej % long pro interpretaci.</div>
+      </div>
+    </div>
+
+    <div class="combo-box">
+      <div class="combo-label">Kombinované skóre (COT + retail kontrariánsky)</div>
+      <div class="combo-value" id="cr_comboValue">0</div>
+      <div class="combo-tag" id="cr_comboTag">NEUTRÁLNÍ</div>
+      <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <div style="font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">Přepočteno na směr páru</div>
+        <div class="combo-tag" id="cr_pairBiasTag" style="font-size:15px; padding:8px 20px;">—</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="tab-content" id="tab-cs">
+<div class="top-bar">
+  <label>Lookback</label>
+  <select id="cs_lookbackSel">
+    <option value="10">10 dní</option>
+    <option value="20" selected>20 dní</option>
+    <option value="30">30 dní</option>
+    <option value="60">60 dní</option>
+  </select>
+  <button class="btn" id="cs_fetchBtn">🔄 Načíst sílu měn</button>
+  <span class="status-line" id="cs_statusLine"></span>
+</div>
+
+<div class="grid" id="cs_grid"></div>
+
+<div class="compare-box">
+  <div class="label">Porovnání dvou měn → směr páru</div>
+  <div class="compare-row">
+    <select id="cs_ccyA"></select>
+    <span style="color:var(--muted);">vs.</span>
+    <select id="cs_ccyB"></select>
+  </div>
+  <div class="compare-result" id="cs_compareResult">Načti data pro porovnání</div>
+  <div class="compare-sub" id="cs_compareSub"></div>
+</div>
+
+<div class="note">
+  Síla měny se počítá z 7 hlavních USD párů (EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF, NZDUSD). Z nich se matematicky odvodí kumulativní % změna pro všech 8 měn vůči společnému průměru (suma sil = 0, takže je to relativní žebříček, ne absolutní hodnota). Čím výš čára roste, tím měna sílí vůči koši ostatních; čím víc klesá, tím slábne. Je to čistě cenový/technický ukazatel, nezávislý na fundamentálním COT/retail trackeru — používej oba dohromady pro plnější obrázek.
+</div>
+</div>
+
+<script>
+// ===== Sdílená navigace mezi taby a key panelem =====
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+const keysBar = document.getElementById('keysBar');
+document.getElementById('keysSummary').addEventListener('click', () => {
+  keysBar.classList.toggle('open');
+});
+
+function updateKeysDot(){
+  const av = document.getElementById('avKey').value.trim();
+  const td = document.getElementById('tdKey').value.trim();
+  document.getElementById('keysDot').classList.toggle('ready', !!(av || td));
+}
+document.getElementById('avKey').addEventListener('input', updateKeysDot);
+document.getElementById('tdKey').addEventListener('input', updateKeysDot);
+</script>
+
+<script>
+(function(){
+const CCYS = ["USD","EUR","GBP","JPY","AUD","CAD","CHF","NZD","XAU"];
+const COUNTRY_SRC = {
+  EUR:"https://www.worldgovernmentbonds.com/country/germany/",
+  GBP:"https://www.worldgovernmentbonds.com/country/united-kingdom/",
+  JPY:"https://www.worldgovernmentbonds.com/country/japan/",
+  AUD:"https://www.worldgovernmentbonds.com/country/australia/",
+  CAD:"https://www.worldgovernmentbonds.com/country/canada/",
+  CHF:"https://www.worldgovernmentbonds.com/country/switzerland/",
+  NZD:"https://www.worldgovernmentbonds.com/country/new-zealand/",
+  USD:"https://www.worldgovernmentbonds.com/country/united-states/",
+  XAU:"#"
+};
+
+// CFTC Legacy Futures Only Report — kódy kontraktů pro hlavní měnové futures (CME)
+const CFTC_CODES = {
+  EUR: "099741",
+  GBP: "096742",
+  JPY: "097741",
+  AUD: "232741",
+  CAD: "090741",
+  CHF: "092741",
+  NZD: "112741"
+  // USD a XAU nemají přímý analogický kontrakt — komponenta se pro ně vypne
+};
+
+const baseSel = document.getElementById('mb_baseCcy');
+const quoteSel = document.getElementById('mb_quoteCcy');
+CCYS.forEach(c=>{
+  baseSel.innerHTML += `<option value="${c}" ${c==="EUR"?"selected":""}>${c}</option>`;
+  quoteSel.innerHTML += `<option value="${c}" ${c==="USD"?"selected":""}>${c}</option>`;
+});
+
+const $ = id => document.getElementById(id);
+function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+
+function setStatus(msg, type){
+  const el = $('mb_statusLine');
+  el.textContent = msg;
+  el.className = 'status-line' + (type ? ' '+type : '');
+}
+
+async function fetchLiveData(){
+  const avKey = $('avKey').value.trim();
+  const tdKey = $('tdKey').value.trim();
+  if(!avKey && !tdKey){
+    setStatus('Zadej alespoň jeden API klíč.', 'err');
+    return;
+  }
+  $('mb_fetchBtn').disabled = true;
+  setStatus('Stahuji data...', '');
+
+  let okCount = 0, errMsgs = [];
+
+  const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+  // Alpha Vantage: US Treasury yields (free tier = max 1 request/sekundu, takže mezi voláními čekáme)
+  if(avKey){
+    try{
+      const r10 = await fetch(`https://www.alphavantage.co/query?function=TREASURY_YIELD&interval=daily&maturity=10year&apikey=${avKey}`);
+      const j10 = await r10.json();
+      const v10 = j10?.data?.[0]?.value;
+      if(v10 && !isNaN(parseFloat(v10))){ $('mb_us10y').value = parseFloat(v10).toFixed(2); okCount++; }
+      else errMsgs.push('US10Y: ' + (j10?.Note || j10?.Information || j10?.['Error Message'] || 'nedostupné'));
+    } catch(e){ errMsgs.push('US10Y chyba: '+e.message); }
+
+    await sleep(1300); // respektovat rate limit 1 req/s
+
+    try{
+      const r2 = await fetch(`https://www.alphavantage.co/query?function=TREASURY_YIELD&interval=daily&maturity=2year&apikey=${avKey}`);
+      const j2 = await r2.json();
+      const v2 = j2?.data?.[0]?.value;
+      if(v2 && !isNaN(parseFloat(v2))){ $('mb_us02y').value = parseFloat(v2).toFixed(2); okCount++; }
+      else errMsgs.push('US2Y: ' + (j2?.Note || j2?.Information || j2?.['Error Message'] || 'nedostupné'));
+    } catch(e){ errMsgs.push('US2Y chyba: '+e.message); }
+
+    // pokud je USD i base nebo quote, doplníme i ten yield field rovnou
+    if(baseSel.value === "USD") $('mb_baseYield').value = $('mb_us10y').value;
+    if(quoteSel.value === "USD") $('mb_quoteYield').value = $('mb_us10y').value;
+  }
+
+  // Twelve Data: DXY — zkusíme více variant symbolu, protože se liší podle plánu/burzy
+  if(tdKey){    const dxyCandidates = ['DXY', 'DX-Y.NYB', 'USDX', 'DXY:ICE'];
+    let dxyDone = false;
+    for(const sym of dxyCandidates){
+      if(dxyDone) break;
+      try{
+        const rDxy = await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=1day&outputsize=22&apikey=${tdKey}`);
+        const jDxy = await rDxy.json();
+        const vals = jDxy?.values;
+        if(vals && vals.length >= 21){
+          const latest = parseFloat(vals[0].close);
+          const past = parseFloat(vals[20].close);
+          const roc = ((latest - past) / past) * 100;
+          $('mb_dxyRoc').value = roc.toFixed(2);
+          okCount++; dxyDone = true;
+        }
+      } catch(e){ /* zkusíme další kandidát */ }
+    }
+    if(!dxyDone) errMsgs.push('DXY: žádný ze symbolů nefungoval — zkus zadat DXY ručně, nebo místo něj použij EUR/USD jako proxy s opačným znaménkem.');
+  }
+
+  // CFTC: COT non-commercial net pozicování pro base měnu (pokud existuje futures kontrakt)
+  const cotCode = CFTC_CODES[baseSel.value];
+  if(cotCode){
+    try{
+      const url = `https://publicreporting.cftc.gov/resource/6dca-aqww.json?cftc_contract_market_code=${cotCode}&$order=report_date_as_yyyy_mm_dd DESC&$limit=156`;
+      const r = await fetch(url);
+      const rows = await r.json();
+      if(Array.isArray(rows) && rows.length > 5){
+        const nets = rows.map(row => (parseFloat(row.noncomm_positions_long_all) || 0) - (parseFloat(row.noncomm_positions_short_all) || 0));
+        const latest = nets[0];
+        const mean = nets.reduce((a,b)=>a+b,0) / nets.length;
+        const variance = nets.reduce((a,b)=>a+(b-mean)*(b-mean),0) / nets.length;
+        const std = Math.sqrt(variance);
+        const z = std === 0 ? 0 : (latest - mean) / std;
+        $('mb_cotZ').value = clamp(z, -3, 3).toFixed(2);
+        $('mb_cotDate').textContent = rows[0].report_date_as_yyyy_mm_dd ? rows[0].report_date_as_yyyy_mm_dd.slice(0,10) : '—';
+        okCount++;
+      } else {
+        errMsgs.push('COT (CFTC): nedostatek historických dat pro výpočet z-score.');
+      }
+    } catch(e){ errMsgs.push('COT (CFTC) chyba: '+e.message); }
+  } else {
+    $('mb_cotDate').textContent = 'kontrakt pro ' + baseSel.value + ' není dostupný';
+  }
+
+  // IG Client Sentiment — neoficiální veřejný feed, může se kdykoliv změnit/zablokovat. Při selhání zůstává ruční pole.
+  if($('mb_retailEnable').checked){
+    try{
+      const igMap = { EUR:"CS.D.EURUSD.MINI.IP", GBP:"CS.D.GBPUSD.MINI.IP", JPY:"CS.D.USDJPY.MINI.IP",
+                       AUD:"CS.D.AUDUSD.MINI.IP", CAD:"CS.D.USDCAD.MINI.IP", CHF:"CS.D.USDCHF.MINI.IP",
+                       NZD:"CS.D.NZDUSD.MINI.IP", XAU:"CS.D.CFDGOLD.CFDGC.IP" };
+      const epic = igMap[baseSel.value] || igMap[quoteSel.value];
+      if(epic){
+        const r = await fetch(`https://www.ig.com/de/sentiment-api/v1/sentiment/${epic}`);
+        const j = await r.json();
+        if(j && (j.longPercentage || j.long)){
+          $('mb_retailLongPct').value = Math.round(j.longPercentage || j.long);
+          okCount++;
+        } else {
+          errMsgs.push('Retail (IG): odpověď bez očekávaných dat — zadej % long ručně podle odkazu "zdroj".');
+        }
+      } else {
+        errMsgs.push('Retail (IG): pro tuhle kombinaci měn nemám namapovaný instrument, zadej ručně.');
+      }
+    } catch(e){
+      errMsgs.push('Retail (IG): auto-fetch selhal (' + e.message + ') — IG nemá oficiální veřejné API, zadej % long ručně podle odkazu "zdroj".');
+    }
+  }
+
+  $('mb_fetchBtn').disabled = false;
+  const now = new Date();
+  $('mb_lastUpdate').textContent = 'naposledy: ' + now.toLocaleTimeString('cs-CZ');
+
+  if(errMsgs.length === 0){
+    setStatus(`Hotovo — ${okCount} hodnot aktualizováno.`, 'ok');
+  } else {
+    setStatus(`Aktualizováno ${okCount}, problém: ${errMsgs.join(' | ')}`, 'err');
+  }
+  recalc();
+}
+
+$('mb_fetchBtn').addEventListener('click', fetchLiveData);
+
+$('mb_retailEnable').addEventListener('change', function(){
+  $('mb_retailLongPct').disabled = !this.checked;
+  recalc();
+});
+
+function updateSrcLinks(){
+  const baseCcy = baseSel.value, quoteCcy = quoteSel.value;
+  $('mb_srcBase').href = COUNTRY_SRC[baseCcy] || '#';
+  $('mb_srcQuote').href = COUNTRY_SRC[quoteCcy] || '#';
+}
+
+function drawGauge(score){
+  const svg = $('mb_gauge');
+  const cx=160, cy=160, r=130;
+  const startAngle = Math.PI;
+  const endAngle = 0;
+  const t = (score + 100) / 200;
+  const angle = startAngle + (endAngle - startAngle) * t;
+  const needleX = cx + r*0.85*Math.cos(angle);
+  const needleY = cy - r*0.85*Math.sin(angle);
+
+  function arcPath(a0,a1,rad){
+    const x0 = cx + rad*Math.cos(a0), y0 = cy - rad*Math.sin(a0);
+    const x1 = cx + rad*Math.cos(a1), y1 = cy - rad*Math.sin(a1);
+    const largeArc = Math.abs(a1-a0) > Math.PI ? 1 : 0;
+    return `M ${x0} ${y0} A ${rad} ${rad} 0 ${largeArc} ${a1<a0?1:0} ${x1} ${y1}`;
+  }
+
+  svg.innerHTML = `
+    <path d="${arcPath(Math.PI, Math.PI*2/3, r)}" stroke="#e74c3c" stroke-width="18" fill="none" stroke-linecap="round" opacity="0.85"/>
+    <path d="${arcPath(Math.PI*2/3, Math.PI*1/3, r)}" stroke="#5a5f6b" stroke-width="18" fill="none" stroke-linecap="round" opacity="0.85"/>
+    <path d="${arcPath(Math.PI*1/3, 0, r)}" stroke="#2ecc71" stroke-width="18" fill="none" stroke-linecap="round" opacity="0.85"/>
+    <line x1="${cx}" y1="${cy}" x2="${needleX}" y2="${needleY}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="6" fill="#fff"/>
+  `;
+}
+
+function setBar(barId, txtId, value){
+  const bar = $(barId), txt = $(txtId);
+  const pct = clamp(value, -100, 100);
+  txt.textContent = pct.toFixed(1);
+  const half = Math.abs(pct)/2;
+  if(pct >= 0){ bar.style.left='50%'; bar.style.width=half+'%'; bar.style.background='var(--green)'; }
+  else{ bar.style.left=(50-half)+'%'; bar.style.width=half+'%'; bar.style.background='var(--red)'; }
+}
+
+function zFromRange(v, scale){ return clamp(v/scale, -3, 3); }
+
+function recalc(){
+  const baseCcy = baseSel.value, quoteCcy = quoteSel.value;
+  $('mb_pairDisplay').textContent = `${baseCcy} / ${quoteCcy}`;
+  $('mb_lblBaseYield').innerHTML = `${baseCcy} výnos <a href="${COUNTRY_SRC[baseCcy]||'#'}" id="mb_srcBase" class="src-link" target="_blank">zdroj ↗</a>`;
+  $('mb_lblQuoteYield').innerHTML = `${quoteCcy} výnos <a href="${COUNTRY_SRC[quoteCcy]||'#'}" id="mb_srcQuote" class="src-link" target="_blank">zdroj ↗</a>`;
+
+  const isGold = baseCcy === "XAU";
+  const rateDataOk = !isGold;
+
+  const baseYield = parseFloat($('mb_baseYield').value)||0;
+  const quoteYield = parseFloat($('mb_quoteYield').value)||0;
+  const vix = parseFloat($('mb_vix').value)||0;
+  const us10y = parseFloat($('mb_us10y').value)||0;
+  const us02y = parseFloat($('mb_us02y').value)||0;
+  const dxyRoc = parseFloat($('mb_dxyRoc').value)||0;
+  const cotEnabled = $('mb_cotEnable').checked;
+  const cotZraw = parseFloat($('mb_cotZ').value)||0;
+  const retailEnabled = $('mb_retailEnable').checked;
+  const retailLongPct = parseFloat($('mb_retailLongPct').value)||50;
+
+  $('mb_cotZ').disabled = !cotEnabled;
+  $('mb_cotStatus').textContent = cotEnabled ? "(zapnuto)" : "(vypnuto)";
+  $('mb_cotStatus').style.color = cotEnabled ? "var(--green)" : "var(--muted)";
+  $('mb_retailStatus').textContent = retailEnabled ? "(zapnuto, kontrariánsky)" : "(vypnuto)";
+  $('mb_retailStatus').style.color = retailEnabled ? "var(--green)" : "var(--muted)";
+
+  const wRate = parseFloat($('mb_wRate').value), wRisk = parseFloat($('mb_wRisk').value);
+  const wDxy = parseFloat($('mb_wDxy').value), wCot = parseFloat($('mb_wCot').value);
+  const wRetail = parseFloat($('mb_wRetail').value);
+  $('mb_wRateVal').textContent = wRate.toFixed(1);
+  $('mb_wRiskVal').textContent = wRisk.toFixed(1);
+  $('mb_wDxyVal').textContent = wDxy.toFixed(1);
+  $('mb_wCotVal').textContent = wCot.toFixed(1);
+  $('mb_wRetailVal').textContent = wRetail.toFixed(1);
+
+  const rateDiff = baseYield - quoteYield;
+  const rateZ = rateDataOk ? zFromRange(rateDiff, 1.0) : 0;
+
+  const curveSlope = us10y - us02y;
+  const vixZ = zFromRange(vix - 18, 8);
+  const curveZ = zFromRange(curveSlope, 0.5);
+  const safeHavens = ["USD","JPY","CHF"];
+  const isSafeHavenBase = safeHavens.includes(baseCcy);
+  const riskZ = isSafeHavenBase ? (vixZ - curveZ) : (curveZ - vixZ);
+
+  const dxyZ = zFromRange(dxyRoc, 2.0);
+  const involvesUsdBase = baseCcy === "USD", involvesUsdQuote = quoteCcy === "USD";
+  let dxyContrib = 0;
+  if(isGold) dxyContrib = -dxyZ;
+  else if(involvesUsdBase) dxyContrib = dxyZ;
+  else if(involvesUsdQuote) dxyContrib = -dxyZ;
+
+  const cotZ = cotEnabled ? clamp(cotZraw, -3, 3) : 0;
+
+  // Retail sentiment — kontrariánsky: čím víc retail % long na base měně, tím záporneji přispívá
+  // 50% = neutrál, odchylka od 50 se škáluje (typický rozsah extrémů je cca 20-80%)
+  const retailDeviation = retailLongPct - 50;
+  const retailZraw = zFromRange(retailDeviation, 15); // >~45% deviation = z-cap 3
+  const retailZ = retailEnabled ? -retailZraw : 0; // záporné znaménko = kontrariánská logika
+
+  let totalWeight = (rateDataOk ? wRate : 0) + wRisk + ((isGold||involvesUsdBase||involvesUsdQuote) ? wDxy : 0) + (cotEnabled ? wCot : 0) + (retailEnabled ? wRetail : 0);
+  if(totalWeight === 0) totalWeight = 1;
+
+  const composite = ((rateDataOk ? rateZ*wRate : 0) + (riskZ*wRisk) + (dxyContrib*wDxy) + (cotEnabled ? cotZ*wCot : 0) + (retailEnabled ? retailZ*wRetail : 0)) / totalWeight;
+  const scaled = clamp(composite*33, -100, 100);
+
+  $('mb_gaugeValue').textContent = scaled.toFixed(0);
+  $('mb_gaugeValue').style.color = scaled>=0 ? 'var(--green)' : 'var(--red)';
+  drawGauge(scaled);
+
+  const tag = $('mb_biasTag');
+  if(scaled > 50){ tag.textContent = `SILNÝ BIAS NA ${baseCcy}`; tag.style.background='rgba(46,204,113,0.2)'; tag.style.color='var(--green)'; }
+  else if(scaled > 15){ tag.textContent = `MÍRNÝ BIAS NA ${baseCcy}`; tag.style.background='rgba(46,204,113,0.12)'; tag.style.color='var(--green)'; }
+  else if(scaled < -50){ tag.textContent = `SILNÝ BIAS NA ${quoteCcy}`; tag.style.background='rgba(231,76,60,0.2)'; tag.style.color='var(--red)'; }
+  else if(scaled < -15){ tag.textContent = `MÍRNÝ BIAS NA ${quoteCcy}`; tag.style.background='rgba(231,76,60,0.12)'; tag.style.color='var(--red)'; }
+  else{ tag.textContent = 'NEUTRÁLNÍ'; tag.style.background='rgba(139,144,156,0.15)'; tag.style.color='var(--muted)'; }
+
+  setBar('rateBar','rateValTxt', rateDataOk ? rateZ*33 : 0);
+  setBar('riskBar','riskValTxt', riskZ*33);
+  setBar('dxyBar','dxyValTxt', dxyContrib*33);
+  setBar('cotBar','cotValTxt', cotEnabled ? cotZ*33 : 0);
+  setBar('retailBar','retailValTxt', retailEnabled ? retailZ*33 : 0);
+}
+
+document.querySelectorAll('input, select').forEach(el=>{
+  el.addEventListener('input', recalc);
+  el.addEventListener('change', recalc);
+});
+baseSel.addEventListener('change', updateSrcLinks);
+quoteSel.addEventListener('change', updateSrcLinks);
+
+updateSrcLinks();
+recalc();})();
+
+</script>
+
+<script>
+(function(){
+const CCYS = ["EUR","GBP","JPY","AUD","CAD","CHF","NZD"];
+const $ = id => document.getElementById(id);
+function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+function f_pairLabel(ccy, quote){
+  // Tržní konvence: u JPY/CAD/CHF je USD base, takže pár se píše USD/XXX, ne XXX/USD.
+  const usdIsBase = ["JPY","CAD","CHF"].includes(ccy) && quote === "USD";
+  return usdIsBase ? `${quote} / ${ccy}` : `${ccy} / ${quote}`;
+}
+
+CCYS.forEach(c => $('cr_ccySel').innerHTML += `<option value="${c}">${c}</option>`);
+["USD","EUR","GBP","JPY"].forEach(c => $('cr_quoteSel').innerHTML += `<option value="${c}">${c}</option>`);
+
+const CFTC_CODES = {
+  EUR: "099741", GBP: "096742", JPY: "097741", AUD: "232741",
+  CAD: "090741", CHF: "092741", NZD: "112741"
+};
+
+const IG_EPICS = {
+  EUR:"CS.D.EURUSD.MINI.IP", GBP:"CS.D.GBPUSD.MINI.IP", JPY:"CS.D.USDJPY.MINI.IP",
+  AUD:"CS.D.AUDUSD.MINI.IP", CAD:"CS.D.USDCAD.MINI.IP", CHF:"CS.D.USDCHF.MINI.IP",
+  NZD:"CS.D.NZDUSD.MINI.IP"
+};
+
+// IG zobrazuje % long/short pro PÁR jako celek (např. "long 20% / short 80%" na USD/JPY = sentiment na USD/JPY pár).
+// inverted = true znamená, že sledovaná měna je QUOTE měna páru na IG (USD je base) — proto je nutné % long invertovat (100 - hodnota),
+// aby odpovídalo sentimentu na sledovanou měnu samotnou, ne na USD.
+const IG_PAIR_INFO = {
+  EUR: { url: "https://www.ig.com/en/forex/markets-forex/eur-usd", inverted: false, pairLabel: "EUR/USD" },
+  GBP: { url: "https://www.ig.com/en/forex/markets-forex/gbp-usd", inverted: false, pairLabel: "GBP/USD" },
+  JPY: { url: "https://www.ig.com/en/forex/markets-forex/usd-jpy", inverted: true,  pairLabel: "USD/JPY" },
+  AUD: { url: "https://www.ig.com/en/forex/markets-forex/aud-usd", inverted: false, pairLabel: "AUD/USD" },
+  CAD: { url: "https://www.ig.com/en/forex/markets-forex/usd-cad", inverted: true,  pairLabel: "USD/CAD" },
+  CHF: { url: "https://www.ig.com/en/forex/markets-forex/usd-chf", inverted: true,  pairLabel: "USD/CHF" },
+  NZD: { url: "https://www.ig.com/en/forex/markets-forex/nzd-usd", inverted: false, pairLabel: "NZD/USD" }
+};
+
+function updateRetailSourceLink(){
+  const ccy = $('cr_ccySel').value;
+  const info = IG_PAIR_INFO[ccy];
+  if(!info) return;
+  $('cr_igSrcLink').href = info.url;
+  if(info.inverted){
+    $('cr_pairDirectionNote').textContent = `IG ukazuje % pro ${info.pairLabel} (USD je base). Zadej 100 mínus to číslo, ať to sedí na ${ccy}.`;
+  } else {
+    $('cr_pairDirectionNote').textContent = `IG ukazuje % long/short přímo pro ${info.pairLabel} — zadej hodnotu tak, jak je.`;
+  }
+}
+
+function setStatus(el, msg, type){
+  el.textContent = msg;
+  el.className = 'status-line' + (type ? ' '+type : '');
+}
+
+function setBar(barId, value){
+  const bar = $(barId);
+  const pct = clamp(value, -100, 100);
+  const half = Math.abs(pct)/2;
+  if(pct >= 0){ bar.style.left='50%'; bar.style.width=half+'%'; bar.style.background='var(--green)'; }
+  else{ bar.style.left=(50-half)+'%'; bar.style.width=half+'%'; bar.style.background='var(--red)'; }
+}
+
+let lastCotZ = 0;
+
+async function fetchCOT(){
+  const ccy = $('cr_ccySel').value;
+  const code = CFTC_CODES[ccy];
+  $('cr_fetchBtn').disabled = true;
+  setStatus($('cr_statusLine'), 'Stahuji z CFTC.gov...', '');
+
+  if(!code){
+    setStatus($('cr_statusLine'), 'Pro tuto měnu není dostupný futures kontrakt v tomto reportu.', 'err');
+    $('cr_fetchBtn').disabled = false;
+    return;
+  }
+
+  try{
+    const url = `https://publicreporting.cftc.gov/resource/6dca-aqww.json?cftc_contract_market_code=${code}&$order=report_date_as_yyyy_mm_dd DESC&$limit=156`;
+    const r = await fetch(url);
+    const rows = await r.json();
+
+    if(!Array.isArray(rows) || rows.length < 5){
+      setStatus($('cr_statusLine'), 'Nedostatek dat z CFTC pro výpočet.', 'err');
+      $('cr_fetchBtn').disabled = false;
+      return;
+    }
+
+    const nets = rows.map(row => (parseFloat(row.noncomm_positions_long_all)||0) - (parseFloat(row.noncomm_positions_short_all)||0));
+    const latest = nets[0];
+    const latestLong = parseFloat(rows[0].noncomm_positions_long_all) || 0;
+    const latestShort = parseFloat(rows[0].noncomm_positions_short_all) || 0;
+    const mean = nets.reduce((a,b)=>a+b,0) / nets.length;
+    const variance = nets.reduce((a,b)=>a+(b-mean)*(b-mean),0) / nets.length;
+    const std = Math.sqrt(variance);
+    const z = std === 0 ? 0 : clamp((latest - mean) / std, -3, 3);
+
+    lastCotZ = z;
+    $('cr_cotZNum').textContent = z.toFixed(2);
+    $('cr_cotZNum').style.color = z >= 0 ? 'var(--green)' : 'var(--red)';
+    setBar('cotBar', z*33);
+    $('cr_cotLongShort').textContent = `long: ${latestLong.toLocaleString('cs-CZ')} / short: ${latestShort.toLocaleString('cs-CZ')}`;
+    $('cr_cotNet').textContent = `net: ${latest.toLocaleString('cs-CZ')}`;
+    $('cr_reportDate').textContent = rows[0].report_date_as_yyyy_mm_dd ? rows[0].report_date_as_yyyy_mm_dd.slice(0,10) : '—';
+    $('cr_pairHeader').textContent = f_pairLabel(ccy, $('cr_quoteSel').value);
+
+    const interpEl = $('cr_cotInterp');
+    const netDirection = latest >= 0 ? 'long' : 'short';
+    const netDirectionCz = latest >= 0 ? 'net long' : 'net short';
+    if(z > 1.5){
+      interpEl.className = 'interpretation interp-bull';
+      interpEl.textContent = `Spekulanti jsou aktuálně ${netDirectionCz} ${ccy} (${latest.toLocaleString('cs-CZ')} kontraktů) a tahle úroveň je extrémně vysoká vůči 3leté historii. Potvrzuje to silný bullish bias, ale extrém zároveň zvyšuje riziko korekce/profit-takingu.`;
+    } else if(z > 0.5){
+      interpEl.className = 'interpretation interp-bull';
+      interpEl.textContent = `Spekulanti jsou ${netDirectionCz} ${ccy} a pozice je nad historickým průměrem — mírně potvrzující signál síly.`;
+    } else if(z < -1.5){
+      interpEl.className = 'interpretation interp-bear';
+      interpEl.textContent = `Spekulanti jsou aktuálně ${netDirectionCz} ${ccy} (${latest.toLocaleString('cs-CZ')} kontraktů) a tahle úroveň je extrémně nízká vůči 3leté historii. Potvrzuje to silný bearish bias, ale extrém zvyšuje riziko obratu (short-squeeze, pokud je net short, nebo prudkého výprodeje, pokud net long rychle slábne).`;
+    } else if(z < -0.5){
+      interpEl.className = 'interpretation interp-bear';
+      interpEl.textContent = `Spekulanti jsou aktuálně ${netDirectionCz} ${ccy} (${latest.toLocaleString('cs-CZ')} kontraktů), ale tahle pozice je pod historickým průměrem — tedy momentum slábne směrem k bearish, i když net pozice ${latest >= 0 ? 'zatím zůstává kladná' : 'je už záporná'}.`;
+    } else {
+      interpEl.className = 'interpretation interp-neutral';
+      interpEl.textContent = `Spekulanti jsou ${netDirectionCz} ${ccy} (${latest.toLocaleString('cs-CZ')} kontraktů), pozicování je ale blízko historického průměru — žádný silný signál.`;
+    }
+
+    setStatus($('cr_statusLine'), `Hotovo — ${rows.length} týdnů historie, report z ${$('cr_reportDate').textContent}.`, 'ok');
+    updateCombo();
+  } catch(e){
+    setStatus($('cr_statusLine'), 'Chyba: ' + e.message, 'err');
+  }
+  $('cr_fetchBtn').disabled = false;
+}
+
+async function fetchRetail(){
+  const ccy = $('cr_ccySel').value;
+  const epic = IG_EPICS[ccy];
+  $('cr_fetchRetailBtn').disabled = true;
+  setStatus($('cr_retailStatusLine'), 'Zkouším IG sentiment feed...', '');
+
+  if(!epic){
+    setStatus($('cr_retailStatusLine'), 'Pro tuto měnu nemám namapovaný IG instrument.', 'err');
+    $('cr_fetchRetailBtn').disabled = false;
+    return;
+  }
+
+  try{
+    const r = await fetch(`https://www.ig.com/de/sentiment-api/v1/sentiment/${epic}`);
+    const j = await r.json();
+    let longPct = j.longPercentage || j.long;
+    if(longPct){
+      const info = IG_PAIR_INFO[ccy];
+      if(info && info.inverted) longPct = 100 - longPct;
+      $('cr_retailLongPct').value = Math.round(longPct);
+      $('cr_retailTag').textContent = 'AUTO (IG)';
+      $('cr_retailTag').className = 'tag tag-auto';
+      setStatus($('cr_retailStatusLine'), 'Hotovo — staženo z IG.', 'ok');
+      updateRetail();
+    } else {
+      setStatus($('cr_retailStatusLine'), 'IG vrátilo odpověď bez očekávaných dat. Zadej % long ručně.', 'err');
+    }
+  } catch(e){
+    setStatus($('cr_retailStatusLine'), 'Auto-fetch selhal (IG nemá oficiální veřejné API) — zadej % long ručně podle odkazu "zdroj".', 'err');
+  }
+  $('cr_fetchRetailBtn').disabled = false;
+}
+
+function updateRetail(){
+  const pct = clamp(parseFloat($('cr_retailLongPct').value)||50, 0, 100);
+  $('cr_retailPctNum').textContent = pct.toFixed(0) + '%';
+  $('cr_retailLong').textContent = pct.toFixed(0) + '%';
+  $('cr_retailShort').textContent = (100-pct).toFixed(0) + '%';
+  const deviation = pct - 50;
+  setBar('retailBar', deviation*2);
+
+  const interpEl = $('cr_retailInterp');
+  if(pct > 75){
+    interpEl.className = 'interpretation interp-bear';
+    interpEl.textContent = `${pct.toFixed(0)}% retailu je long — historicky silně kontrariánský signál, retail bývá na špatné straně extrémů.`;
+  } else if(pct > 60){
+    interpEl.className = 'interpretation interp-bear';
+    interpEl.textContent = `Mírná převaha retailu na long straně — slabý kontrariánský náznak.`;
+  } else if(pct < 25){
+    interpEl.className = 'interpretation interp-bull';
+    interpEl.textContent = `${(100-pct).toFixed(0)}% retailu je short — historicky silně kontrariánský signál ve prospěch býků.`;
+  } else if(pct < 40){
+    interpEl.className = 'interpretation interp-bull';
+    interpEl.textContent = `Mírná převaha retailu na short straně — slabý kontrariánský náznak ve prospěch býků.`;
+  } else {
+    interpEl.className = 'interpretation interp-neutral';
+    interpEl.textContent = `Retail rozložení blízko 50/50 — žádný kontrariánský signál.`;
+  }
+  updateCombo();
+}
+
+function updateCombo(){
+  const retailEnabled = $('cr_retailEnable').checked;
+  const retailPct = clamp(parseFloat($('cr_retailLongPct').value)||50, 0, 100);
+  const retailDeviation = retailPct - 50;
+  const retailZ = clamp(retailDeviation/15, -3, 3);
+  const retailContrib = -retailZ; // kontrariánsky
+
+  let combo;
+  if(retailEnabled){
+    combo = (lastCotZ + retailContrib) / 2;
+  } else {
+    combo = lastCotZ;
+  }
+  const scaled = clamp(combo*33, -100, 100);
+
+  $('cr_comboValue').textContent = scaled.toFixed(0);
+  $('cr_comboValue').style.color = scaled >= 0 ? 'var(--green)' : 'var(--red)';
+
+  const tag = $('cr_comboTag');
+  const ccy = $('cr_ccySel').value;
+  if(scaled > 50){ tag.textContent = `SILNÝ BULL BIAS ${ccy}`; tag.style.background='rgba(46,204,113,0.2)'; tag.style.color='var(--green)'; }
+  else if(scaled > 15){ tag.textContent = `MÍRNÝ BULL BIAS ${ccy}`; tag.style.background='rgba(46,204,113,0.12)'; tag.style.color='var(--green)'; }
+  else if(scaled < -50){ tag.textContent = `SILNÝ BEAR BIAS ${ccy}`; tag.style.background='rgba(231,76,60,0.2)'; tag.style.color='var(--red)'; }
+  else if(scaled < -15){ tag.textContent = `MÍRNÝ BEAR BIAS ${ccy}`; tag.style.background='rgba(231,76,60,0.12)'; tag.style.color='var(--red)'; }
+  else{ tag.textContent = 'NEUTRÁLNÍ'; tag.style.background='rgba(139,144,156,0.15)'; tag.style.color='var(--muted)'; }
+
+  // Přepočet na směr tržně-kótovaného páru. Pokud je USD base (JPY/CAD/CHF), znaménko se otáčí,
+  // protože bear bias na měnu = pár roste (potřebuješ víc té měny na dolar).
+  const usdIsBase = ["JPY","CAD","CHF"].includes(ccy);
+  const pairScaled = usdIsBase ? -scaled : scaled;
+  const info = IG_PAIR_INFO[ccy];
+  const pairLabel = info ? info.pairLabel : `${ccy}/USD`;
+
+  const pairTag = $('cr_pairBiasTag');
+  if(pairScaled > 50){ pairTag.textContent = `LONG ${pairLabel} (silný)`; pairTag.style.background='rgba(46,204,113,0.2)'; pairTag.style.color='var(--green)'; }
+  else if(pairScaled > 15){ pairTag.textContent = `LONG ${pairLabel} (mírný)`; pairTag.style.background='rgba(46,204,113,0.12)'; pairTag.style.color='var(--green)'; }
+  else if(pairScaled < -50){ pairTag.textContent = `SHORT ${pairLabel} (silný)`; pairTag.style.background='rgba(231,76,60,0.2)'; pairTag.style.color='var(--red)'; }
+  else if(pairScaled < -15){ pairTag.textContent = `SHORT ${pairLabel} (mírný)`; pairTag.style.background='rgba(231,76,60,0.12)'; pairTag.style.color='var(--red)'; }
+  else{ pairTag.textContent = `NEUTRÁLNÍ na ${pairLabel}`; pairTag.style.background='rgba(139,144,156,0.15)'; pairTag.style.color='var(--muted)'; }
+}
+
+$('cr_fetchBtn').addEventListener('click', fetchCOT);
+$('cr_fetchRetailBtn').addEventListener('click', fetchRetail);
+$('cr_retailLongPct').addEventListener('input', updateRetail);
+$('cr_retailEnable').addEventListener('change', updateCombo);
+$('cr_ccySel').addEventListener('change', () => {
+  $('cr_pairHeader').textContent = f_pairLabel($('cr_ccySel').value, $('cr_quoteSel').value);
+  updateRetailSourceLink();
+});
+$('cr_quoteSel').addEventListener('change', () => { $('cr_pairHeader').textContent = f_pairLabel($('cr_ccySel').value, $('cr_quoteSel').value); });
+
+updateRetailSourceLink();
+updateRetail();})();
+
+</script>
+
+<script>
+(function(){
+const CCYS = ["USD","EUR","GBP","JPY","AUD","CAD","CHF","NZD"];
+const PAIRS = [
+  { symbol: "EUR/USD", base: "EUR", quote: "USD", usdIsBase: false },
+  { symbol: "GBP/USD", base: "GBP", quote: "USD", usdIsBase: false },
+  { symbol: "USD/JPY", base: "USD", quote: "JPY", usdIsBase: true },
+  { symbol: "AUD/USD", base: "AUD", quote: "USD", usdIsBase: false },
+  { symbol: "USD/CAD", base: "USD", quote: "CAD", usdIsBase: true },
+  { symbol: "USD/CHF", base: "USD", quote: "CHF", usdIsBase: true },
+  { symbol: "NZD/USD", base: "NZD", quote: "USD", usdIsBase: false }
+];
+
+const $ = id => document.getElementById(id);
+function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+
+CCYS.forEach(c => {
+  $('cs_ccyA').innerHTML += `<option value="${c}" ${c==="USD"?"selected":""}>${c}</option>`;
+  $('cs_ccyB').innerHTML += `<option value="${c}" ${c==="JPY"?"selected":""}>${c}</option>`;
+});
+
+function setStatus(msg, type){
+  const el = $('cs_statusLine');
+  el.textContent = msg;
+  el.className = 'status-line' + (type ? ' '+type : '');
+}
+
+let currencySeries = {}; // ccy -> array of cumulative % values (index 0 = oldest)
+let currencyLatest = {}; // ccy -> latest cumulative % value
+
+async function fetchSeries(symbol, outputsize){
+  const tdKey = $('tdKey').value.trim();
+  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=1day&outputsize=${outputsize}&apikey=${tdKey}`;
+  const r = await fetch(url);
+  const j = await r.json();
+  if(!j.values || !Array.isArray(j.values)) throw new Error(`${symbol}: ${j.message || 'data nedostupná'}`);
+  return j.values.map(v => parseFloat(v.close)).reverse(); // chronologicky od nejstaršího
+}
+
+async function fetchAll(){
+  const tdKey = $('tdKey').value.trim();
+  if(!tdKey){ setStatus('Zadej Twelve Data API klíč.', 'err'); return; }
+  const lookback = parseInt($('cs_lookbackSel').value);
+  $('cs_fetchBtn').disabled = true;
+  setStatus('Stahuji 7 párů z Twelve Data...', '');
+
+  try{
+    const pairSeries = {};
+    for(const p of PAIRS){
+      pairSeries[p.symbol] = await fetchSeries(p.symbol, lookback + 1);
+    }
+
+    const len = Math.min(...Object.values(pairSeries).map(s => s.length));
+    if(len < 2) throw new Error('Nedostatek historických dat.');
+
+    // pro každý den spočítáme log return páru vůči dni 0, pak kumulativní sílu měny
+    const dailyStrength = {}; // ccy -> array po dnech
+    CCYS.forEach(c => dailyStrength[c] = new Array(len).fill(0));
+
+    for(let day = 0; day < len; day++){
+      const pairReturn = {}; // symbol -> % change vs day0
+      for(const p of PAIRS){
+        const series = pairSeries[p.symbol];
+        const base0 = series[series.length - len]; // zarovnání na společnou délku
+        const v0 = base0;
+        const vt = series[series.length - len + day];
+        pairReturn[p.symbol] = Math.log(vt / v0) * 100;
+      }
+      // non-USD měny: jejich síla vs USD = return páru (pokud je USD quote) nebo -return (pokud je USD base)
+      const nonUsdDeltas = {};
+      for(const p of PAIRS){
+        const ccy = p.usdIsBase ? p.quote : p.base; // měna, která NENÍ USD v tomhle páru
+        const r = pairReturn[p.symbol];
+        nonUsdDeltas[ccy] = p.usdIsBase ? -r : r;
+      }
+      // USD síla = -(průměr ostatních 7), aby suma všech 8 měn byla 0 (relativní index)
+      const others = Object.values(nonUsdDeltas);
+      const usdDelta = -others.reduce((a,b)=>a+b,0) / others.length;
+
+      dailyStrength.USD[day] = usdDelta;
+      Object.keys(nonUsdDeltas).forEach(ccy => { dailyStrength[ccy][day] = nonUsdDeltas[ccy]; });
+    }
+
+    currencySeries = dailyStrength;
+    currencyLatest = {};
+    CCYS.forEach(c => currencyLatest[c] = dailyStrength[c][dailyStrength[c].length - 1]);
+
+    renderGrid();
+    updateCompare();
+    setStatus(`Hotovo — ${len} dní historie.`, 'ok');
+  } catch(e){
+    setStatus('Chyba: ' + e.message, 'err');
+  }
+  $('cs_fetchBtn').disabled = false;
+}
+
+function buildSparkline(values, color){
+  const w = 240, h = 70, pad = 6;
+  const min = Math.min(...values), max = Math.max(...values);
+  const range = (max - min) || 1;
+  const points = values.map((v,i) => {
+    const x = pad + (i/(values.length-1)) * (w - pad*2);
+    const y = h - pad - ((v - min)/range) * (h - pad*2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  const zeroY = h - pad - ((0 - min)/range) * (h - pad*2);
+  const zeroLine = (min <= 0 && max >= 0) ? `<line x1="${pad}" y1="${zeroY.toFixed(1)}" x2="${w-pad}" y2="${zeroY.toFixed(1)}" stroke="#3a3f4a" stroke-width="1" stroke-dasharray="3,3"/>` : '';
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">
+    ${zeroLine}
+    <polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function renderGrid(){
+  const ranking = [...CCYS].sort((a,b) => currencyLatest[b] - currencyLatest[a]);
+  const grid = $('cs_grid');
+  grid.innerHTML = '';
+  CCYS.forEach(ccy => {
+    const rank = ranking.indexOf(ccy) + 1;
+    const val = currencyLatest[ccy];
+    const color = val >= 0 ? '#2ecc71' : '#e74c3c';
+    const card = document.createElement('div');
+    card.className = `ccy-card rank-${rank}`;
+    card.innerHTML = `
+      <div class="ccy-head">
+        <span class="ccy-name">${ccy}</span>
+        <span class="ccy-rank">#${rank} / 8</span>
+      </div>
+      <div class="ccy-value ${val>=0?'pos':'neg'}">${val>=0?'+':''}${val.toFixed(2)}%</div>
+      ${buildSparkline(currencySeries[ccy], color)}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function updateCompare(){
+  const a = $('cs_ccyA').value, b = $('cs_ccyB').value;
+  if(!currencyLatest[a] && currencyLatest[a] !== 0){ $('cs_compareResult').textContent = 'Nejdřív načti data.'; return; }
+  if(a === b){ $('cs_compareResult').textContent = 'Vyber dvě různé měny.'; $('cs_compareSub').textContent=''; return; }
+
+  const diff = currencyLatest[a] - currencyLatest[b];
+  const resEl = $('cs_compareResult');
+  const subEl = $('cs_compareSub');
+
+  // tržní konvence: pokud je b (quote) jedna z JPY/CAD/CHF a a je USD, pár se píše a/b přímo;
+  // jinak obecně použijeme prostě "a vs b" bez řešení přesné konvence (orientační porovnání)
+  if(Math.abs(diff) < 0.15){
+    resEl.textContent = `${a} a ${b} jsou srovnatelně silné — žádná jasná výhoda`;
+    resEl.style.color = 'var(--muted)';
+  } else if(diff > 0){
+    resEl.textContent = `${a} je silnější než ${b} → hledej LONG ${a}/${b}`;
+    resEl.style.color = 'var(--green)';
+  } else {
+    resEl.textContent = `${b} je silnější než ${a} → hledej SHORT ${a}/${b} (resp. LONG ${b}/${a})`;
+    resEl.style.color = 'var(--red)';
+  }
+  subEl.textContent = `${a}: ${currencyLatest[a]>=0?'+':''}${currencyLatest[a].toFixed(2)}%  |  ${b}: ${currencyLatest[b]>=0?'+':''}${currencyLatest[b].toFixed(2)}%  (rozdíl: ${diff>=0?'+':''}${diff.toFixed(2)}%)`;
+}
+
+$('cs_fetchBtn').addEventListener('click', fetchAll);
+$('cs_ccyA').addEventListener('change', updateCompare);
+$('cs_ccyB').addEventListener('change', updateCompare);
+
+// prázdná mřížka na startu
+CCYS.forEach(ccy => {
+  const card = document.createElement('div');
+  card.className = 'ccy-card';
+  card.innerHTML = `<div class="ccy-head"><span class="ccy-name">${ccy}</span></div><div style="color:var(--muted); font-size:12px;">Načti data tlačítkem výše</div>`;
+  $('cs_grid').appendChild(card);
+});})();
+
+</script>
+
+</body>
+</html>
